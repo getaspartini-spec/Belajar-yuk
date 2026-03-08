@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Belajar Interaktif</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .nav-tab:hover {
+            background: #e8e8e8;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Materi Section */
+        .materi-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .materi-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .materi-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .materi-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        /* Kuis Section */
+        .quiz-container {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .question {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .quiz-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .quiz-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .quiz-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Progress Section */
+        .progress-container {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .progress-item {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h4 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .stat-card .number {
+            color: #667eea;
+            font-size: 2em;
+            font-weight: 600;
+        }
+
+        /* Profile Section */
+        .profile-container {
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        .profile-name {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .profile-info {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .profile-info p {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .profile-info strong {
+            color: #667eea;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .nav-tab {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Aplikasi Belajar Interaktif</h1>
+            <p>Belajar jadi lebih menyenangkan!</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('materi')">📖 Materi</div>
+            <div class="nav-tab" onclick="switchTab('kuis')">✍️ Kuis</div>
+            <div class="nav-tab" onclick="switchTab('progress')">📊 Progress</div>
+            <div class="nav-tab" onclick="switchTab('profile')">👤 Profile</div>
+        </div>
+
+        <div class="content">
+            <!-- Tab Materi -->
+            <div id="materi" class="tab-pane active">
+                <div class="materi-card">
+                    <h3>📘 Matematika Dasar</h3>
+                    <p>Pelajari konsep dasar matematika seperti penjumlahan, pengurangan, perkalian, dan pembagian.</p>
+                    <div class="materi-image">🔢</div>
+                    <p>Matematika adalah ilmu tentang bilangan, struktur, ruang, dan perubahan. Mulai dari yang paling dasar hingga yang kompleks.</p>
+                </div>
+
+                <div class="materi-card">
+                    <h3>🔬 Sains</h3>
+                    <p>Jelajahi dunia sains dan temukan keajaiban alam semesta.</p>
+                    <div class="materi-image">🔬</div>
+                    <p>Sains membantu kita memahami fenomena alam dan mengembangkan teknologi untuk kehidupan yang lebih baik.</p>
+                </div>
+
+                <div class="materi-card">
+                    <h3>💻 Pemrograman</h3>
+                    <p>Belajar coding dari dasar hingga mahir dengan berbagai bahasa pemrograman.</p>
+                    <div class="materi-image">💻</div>
+                    <p>Pemrograman adalah keterampilan abad 21 yang membuka banyak peluang karir dan kreativitas.</p>
+                </div>
+            </div>
+
+            <!-- Tab Kuis -->
+            <div id="kuis" class="tab-pane">
+                <div class="quiz-container">
+                    <div class="question" id="question">Loading soal...</div>
+                    <div class="options" id="options"></div>
+                    <button class="quiz-btn" id="submitBtn" onclick="checkAnswer()">Jawab</button>
+                    <button class="quiz-btn" id="nextBtn" onclick="nextQuestion()" style="display: none; margin-top: 10px;">Soal Selanjutnya</button>
+                    <div class="result" id="result"></div>
+                </div>
+            </div>
+
+            <!-- Tab Progress -->
+            <div id="progress" class="tab-pane">
+                <div class="progress-container">
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Matematika</span>
+                            <span id="mathProgress">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="mathBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Sains</span>
+                            <span id="scienceProgress">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="scienceBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Pemrograman</span>
+                            <span id="codingProgress">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="codingBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <h4>Total Soal Dikerjakan</h4>
+                            <div class="number" id="totalSoal">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Nilai Rata-rata</h4>
+                            <div class="number" id="rataRata">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Benar</h4>
+                            <div class="number" id="totalBenar">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Salah</h4>
+                            <div class="number" id="totalSalah">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Profile -->
+            <div id="profile" class="tab-pane">
+                <div class="profile-container">
+                    <div class="profile-avatar">👤</div>
+                    <h2 class="profile-name">John Doe</h2>
+                    <p class="profile-email">john.doe@email.com</p>
+                    
+                    <div class="profile-info">
+                        <p><strong>📅 Bergabung:</strong> 1 Januari 2024</p>
+                        <p><strong>📚 Total Belajar:</strong> <span id="totalBelajar">0</span> menit</p>
+                        <p><strong>🏆 Pencapaian:</strong> <span id="pencapaian">0</span> poin</p>
+                        <p><strong>📊 Level:</strong> Pemula</p>
+                        <p><strong>🎯 Target:</strong> 100 soal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data soal kuis
+        const questions = [
+            {
+                question: "Berapa hasil dari 12 + 7?",
+                options: ["18", "19", "20", "21"],
+                correct: 1,
+                category: "Matematika"
+            },
+            {
+                question: "Planet terdekat dengan matahari adalah?",
+                options: ["Venus", "Bumi", "Mars", "Merkurius"],
+                correct: 3,
+                category: "Sains"
+            },
+            {
+                question: "Apa kepanjangan dari HTML?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Language",
+                    "Home Tool Markup Language"
+                ],
+                correct: 0,
+                category: "Pemrograman"
+            },
+            {
+                question: "Berapa hasil dari 15 × 3?",
+                options: ["35", "45", "55", "65"],
+                correct: 1,
+                category: "Matematika"
+            },
+            {
+                question: "Apa fungsi dari CSS?",
+                options: [
+                    "Membuat struktur website",
+                    "Menghias tampilan website",
+                    "Membuat website interaktif",
+                    "Menyimpan data website"
+                ],
+                correct: 1,
+                category: "Pemrograman"
+            }
+        ];
+
+        // State aplikasi
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let score = 0;
+        let answered = false;
+        let userAnswers = [];
+        let userProgress = {
+            math: { correct: 0, total: 0 },
+            science: { correct: 0, total: 0 },
+            coding: { correct: 0, total: 0 }
+        };
+
+        // Inisialisasi
+        window.onload = function() {
+            loadQuestion();
+            updateProgress();
+        };
+
+        // Fungsi untuk switch tab
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+
+            // Refresh data jika perlu
+            if (tabName === 'progress') {
+                updateProgress();
+            }
+        }
+
+        // Fungsi untuk load soal
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question').textContent = `${currentQuestion + 1}. ${question.question}`;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('result').classList.remove('show', 'success', 'error');
+            
+            selectedOption = null;
+            answered = false;
+            
+            // Reset option styles
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'wrong');
+            });
+        }
+
+        // Fungsi untuk memilih option
+        function selectOption(index) {
+            if (answered) return;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+            selectedOption = index;
+        }
+
+        // Fungsi untuk cek jawaban
+        function checkAnswer() {
+            if (selectedOption === null) {
+                alert('Pilih jawaban dulu!');
+                return;
+            }
+
+            answered = true;
+            const question = questions[currentQuestion];
+            const isCorrect = selectedOption === question.correct;
+
+            // Update score
+            if (isCorrect) {
+                score++;
+            }
+
+            // Update progress berdasarkan kategori
+            updateCategoryProgress(question.category, isCorrect);
+
+            // Tampilkan hasil
+            const options = document.querySelectorAll('.option');
+            options[question.correct].classList.add('correct');
+            
+            if (!isCorrect) {
+                options[selectedOption].classList.add('wrong');
+            }
+
+            // Simpan jawaban user
+            userAnswers.push({
+                question: currentQuestion,
+                selected: selectedOption,
+                correct: isCorrect
+            });
+
+            // Tampilkan result message
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = isCorrect ? '✅ Jawaban benar!' : '❌ Jawaban salah!';
+            resultDiv.classList.add('show', isCorrect ? 'success' : 'error');
+
+            // Sembunyikan tombol jawab, tampilkan tombol next
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+
+            // Update progress
+            updateProgress();
+        }
+
+        // Fungsi untuk next question
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                // Kuis selesai
+                alert(`Selamat! Anda telah menyelesaikan semua soal.\nNilai Anda: ${score}/${questions.length}`);
+                currentQuestion = 0;
+                loadQuestion();
+            }
+        }
+
+        // Fungsi untuk update progress per kategori
+        function updateCategoryProgress(category, isCorrect) {
+            if (category === "Matematika") {
+                userProgress.math.total++;
+                if (isCorrect) userProgress.math.correct++;
+            } else if (category === "Sains") {
+                userProgress.science.total++;
+                if (isCorrect) userProgress.science.correct++;
+            } else if (category === "Pemrograman") {
+                userProgress.coding.total++;
+                if (isCorrect) userProgress.coding.correct++;
+            }
+        }
+
+        // Fungsi untuk update tampilan progress
+        function updateProgress() {
+            // Update progress bars
+            const mathProgress = userProgress.math.total > 0 
+                ? Math.round((userProgress.math.correct / userProgress.math.total) * 100) 
+                : 0;
+            const scienceProgress = userProgress.science.total > 0 
+                ? Math.round((userProgress.science.correct / userProgress.science.total) * 100) 
+                : 0;
+            const codingProgress = userProgress.coding.total > 0 
+                ? Math.round((userProgress.coding.correct / userProgress.coding.total) * 100) 
+                : 0;
+
+            document.getElementById('mathProgress').textContent = mathProgress + '%';
+            document.getElementById('mathBar').style.width = mathProgress + '%';
+            
+            document.getElementById('scienceProgress').textContent = scienceProgress + '%';
+            document.getElementById('scienceBar').style.width = scienceProgress + '%';
+            
+            document.getElementById('codingProgress').textContent = codingProgress + '%';
+            document.getElementById('codingBar').style.width = codingProgress + '%';
+
+            // Update stats
+            const totalSoal = userAnswers.length;
+            const totalBenar = userAnswers.filter(a => a.correct).length;
+            const totalSalah = totalSoal - totalBenar;
+            const rataRata = totalSoal > 0 ? Math.round((totalBenar / totalSoal) * 100) : 0;
+
+            document.getElementById('totalSoal').textContent = totalSoal;
+            document.getElementById('totalBenar').textContent = totalBenar;
+            document.getElementById('totalSalah').textContent = totalSalah;
+            document.getElementById('rataRata').textContent = rataRata + '%';
+
+            // Update profile
+            document.getElementById('totalBelajar').textContent = totalSoal * 5; // Asumsi 5 menit per soal
+            document.getElementById('pencapaian').textContent = totalBenar * 10; // 10 poin per jawaban benar
+        }
+    </script>
+</body>
+</html>
